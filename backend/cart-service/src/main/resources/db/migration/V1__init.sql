@@ -4,7 +4,7 @@ CREATE TABLE carts (
     store_id UUID,
     coupon_code VARCHAR(60),
     discount_amount NUMERIC(19,4) NOT NULL DEFAULT 0.0000,
-    currency CHAR(3) NOT NULL DEFAULT 'INR',
+    currency VARCHAR(3) NOT NULL DEFAULT 'INR',
     created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
     created_by UUID,

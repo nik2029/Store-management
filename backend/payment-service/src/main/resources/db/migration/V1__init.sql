@@ -11,7 +11,7 @@ CREATE TABLE payment_transactions (
     idempotency_key VARCHAR(120) NOT NULL UNIQUE,
     amount NUMERIC(19,4) NOT NULL,
     refunded_amount NUMERIC(19,4) NOT NULL DEFAULT 0.0000,
-    currency CHAR(3) NOT NULL DEFAULT 'INR',
+    currency VARCHAR(3) NOT NULL DEFAULT 'INR',
     status VARCHAR(30) NOT NULL DEFAULT 'PENDING',
     webhook_verified BOOLEAN NOT NULL DEFAULT FALSE,
     failure_reason VARCHAR(400),

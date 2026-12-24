@@ -14,8 +14,8 @@ public interface ProductRepository extends JpaRepository<ProductEntity, UUID> {
             SELECT p FROM ProductEntity p
             WHERE p.deletedAt IS NULL
               AND (:categoryId IS NULL OR p.categoryId = :categoryId)
-              AND (:status IS NULL OR p.status = :status)
-              AND (:q IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', :q, '%')) OR LOWER(p.brandName) LIKE LOWER(CONCAT('%', :q, '%')))
+              AND (CAST(:status AS String) IS NULL OR p.status = CAST(:status AS String))
+              AND (CAST(:q AS String) IS NULL OR LOWER(p.name) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%')) OR LOWER(p.brandName) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%')))
             """)
     Page<ProductEntity> search(UUID categoryId, String status, String q, Pageable pageable);
 

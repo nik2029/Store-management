@@ -17,7 +17,7 @@ public interface InventoryItemRepository extends JpaRepository<InventoryItemEnti
     @Query("""
             SELECT i FROM InventoryItemEntity i
             WHERE (:locationId IS NULL OR i.locationId = :locationId)
-              AND (:q IS NULL OR LOWER(i.sku) LIKE LOWER(CONCAT('%', :q, '%')) OR LOWER(i.productName) LIKE LOWER(CONCAT('%', :q, '%')))
+              AND (CAST(:q AS String) IS NULL OR LOWER(i.sku) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%')) OR LOWER(i.productName) LIKE LOWER(CONCAT('%', CAST(:q AS String), '%')))
             """)
     Page<InventoryItemEntity> search(UUID locationId, String q, Pageable pageable);
 

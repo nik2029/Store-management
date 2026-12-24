@@ -12,8 +12,8 @@ public interface AuditLogRepository extends JpaRepository<AuditLogEntity, UUID> 
     @Query("""
             SELECT a FROM AuditLogEntity a
             WHERE (:storeId IS NULL OR a.storeId = :storeId)
-              AND (:entityType IS NULL OR UPPER(a.entityType) = UPPER(:entityType))
-              AND (:action IS NULL OR UPPER(a.action) LIKE UPPER(CONCAT('%', :action, '%')))
+              AND (CAST(:entityType AS String) IS NULL OR UPPER(a.entityType) = UPPER(CAST(:entityType AS String)))
+              AND (CAST(:action AS String) IS NULL OR UPPER(a.action) LIKE UPPER(CONCAT('%', CAST(:action AS String), '%')))
             """)
     Page<AuditLogEntity> search(UUID storeId, String entityType, String action, Pageable pageable);
 }
