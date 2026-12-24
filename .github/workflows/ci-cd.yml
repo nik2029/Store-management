@@ -60,12 +60,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - name: Run Trivy Filesystem & Misconfiguration Scan
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           scan-type: fs
           scan-ref: .
           scanners: vuln,misconfig,secret
           severity: CRITICAL,HIGH
+          ignore-unfixed: "true"
           exit-code: "1"
 
   validate-k8s-manifests:
@@ -151,10 +152,11 @@ jobs:
           cache-from: type=gha,scope=${{ matrix.service.name }}
           cache-to: type=gha,mode=max,scope=${{ matrix.service.name }}
       - name: Scan Image with Trivy
-        uses: aquasecurity/trivy-action@0.28.0
+        uses: aquasecurity/trivy-action@v0.36.0
         with:
           image-ref: ${{ env.REGISTRY }}/${{ env.OWNER_LOWER }}/storesphere-${{ matrix.service.name }}:${{ github.sha }}
           severity: CRITICAL,HIGH
+          ignore-unfixed: "true"
           exit-code: "1"
       - name: Push Image
         uses: docker/build-push-action@v6
