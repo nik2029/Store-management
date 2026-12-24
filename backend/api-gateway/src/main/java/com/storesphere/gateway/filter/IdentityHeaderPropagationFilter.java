@@ -1,7 +1,7 @@
 package com.storesphere.gateway.filter;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.core.JacksonException;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.common.exception.ApiError;
 import com.storesphere.common.web.StoreSphereHeaders;
 import org.slf4j.Logger;
@@ -149,7 +149,7 @@ public class IdentityHeaderPropagationFilter implements GlobalFilter, Ordered {
             byte[] bytes = objectMapper.writeValueAsBytes(error);
             DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(bytes);
             return exchange.getResponse().writeWith(Mono.just(buffer));
-        } catch (JsonProcessingException ex) {
+        } catch (JacksonException ex) {
             byte[] fallback = "{\"errorCode\":\"TOKEN_REVOKED\"}".getBytes(StandardCharsets.UTF_8);
             DataBuffer buffer = exchange.getResponse().bufferFactory().wrap(fallback);
             return exchange.getResponse().writeWith(Mono.just(buffer));

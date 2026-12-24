@@ -1,7 +1,7 @@
 package com.storesphere.suppliers.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.suppliers.dto.SupplierDtos.RecordPayableRequest;
 import com.storesphere.suppliers.entity.SupplierProcessedEventEntity;
 import com.storesphere.suppliers.repository.SupplierProcessedEventRepository;

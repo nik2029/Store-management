@@ -23,7 +23,7 @@ public final class ProductDtos {
             @NotNull @DecimalMin("0.00") BigDecimal costPrice,
             @NotNull @DecimalMin("0.00") BigDecimal retailPrice,
             @NotNull @DecimalMin("0.00") BigDecimal wholesalePrice,
-            int lowStockThreshold
+            Integer lowStockThreshold
     ) {}
 
     public record CreateProductRequest(
@@ -33,10 +33,10 @@ public final class ProductDtos {
             String description,
             String hsnCode,
             BigDecimal gstRate,
-            boolean taxInclusive,
-            boolean batchTracked,
-            boolean serialTracked,
-            boolean expiryTracked,
+            Boolean taxInclusive,
+            Boolean batchTracked,
+            Boolean serialTracked,
+            Boolean expiryTracked,
             @NotEmpty @Valid List<VariantRequest> variants
     ) {}
 

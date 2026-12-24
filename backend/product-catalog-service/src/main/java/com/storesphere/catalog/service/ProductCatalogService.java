@@ -1,6 +1,6 @@
 package com.storesphere.catalog.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.google.zxing.BarcodeFormat;
 import com.google.zxing.client.j2se.MatrixToImageWriter;
 import com.google.zxing.common.BitMatrix;
@@ -148,10 +148,10 @@ public class ProductCatalogService {
         prod.setDescription(req.description());
         prod.setHsnCode(req.hsnCode());
         prod.setGstRate(req.gstRate() != null ? req.gstRate() : new BigDecimal("18.00"));
-        prod.setTaxInclusive(req.taxInclusive());
-        prod.setBatchTracked(req.batchTracked());
-        prod.setSerialTracked(req.serialTracked());
-        prod.setExpiryTracked(req.expiryTracked());
+        prod.setTaxInclusive(Boolean.TRUE.equals(req.taxInclusive()));
+        prod.setBatchTracked(Boolean.TRUE.equals(req.batchTracked()));
+        prod.setSerialTracked(Boolean.TRUE.equals(req.serialTracked()));
+        prod.setExpiryTracked(Boolean.TRUE.equals(req.expiryTracked()));
         prod = productRepository.save(prod);
 
         for (VariantRequest vr : req.variants()) {
@@ -173,7 +173,7 @@ public class ProductCatalogService {
             variant.setCostPrice(vr.costPrice());
             variant.setRetailPrice(vr.retailPrice());
             variant.setWholesalePrice(vr.wholesalePrice());
-            variant.setLowStockThreshold(vr.lowStockThreshold() > 0 ? vr.lowStockThreshold() : 10);
+            variant.setLowStockThreshold(vr.lowStockThreshold() != null && vr.lowStockThreshold() > 0 ? vr.lowStockThreshold() : 10);
             variantRepository.save(variant);
         }
 

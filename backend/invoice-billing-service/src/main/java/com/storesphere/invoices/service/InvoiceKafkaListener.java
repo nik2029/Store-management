@@ -1,7 +1,7 @@
 package com.storesphere.invoices.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.invoices.dto.InvoiceDtos.CreateInvoiceRequest;
 import com.storesphere.invoices.dto.InvoiceDtos.InvoiceLineRequest;
 import com.storesphere.invoices.entity.InvoiceProcessedEventEntity;

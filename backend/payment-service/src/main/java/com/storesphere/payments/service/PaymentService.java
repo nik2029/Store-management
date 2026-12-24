@@ -1,7 +1,7 @@
 package com.storesphere.payments.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.common.api.SortValidator;
 import com.storesphere.common.event.DomainEvent;
 import com.storesphere.common.exception.BusinessRuleException;

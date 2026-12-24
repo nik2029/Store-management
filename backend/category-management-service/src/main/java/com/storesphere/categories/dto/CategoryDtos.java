@@ -16,7 +16,7 @@ public final class CategoryDtos {
             String slug,
             String hsnDefault,
             BigDecimal defaultGstRate,
-            int displayOrder
+            Integer displayOrder
     ) {}
 
     public record CreateBrandRequest(
@@ -27,7 +27,7 @@ public final class CategoryDtos {
     public record CreateUnitRequest(
             @NotBlank String code,
             @NotBlank String name,
-            boolean allowFractional
+            Boolean allowFractional
     ) {}
 
     public record CategoryTreeNode(

@@ -1,6 +1,6 @@
 package com.storesphere.inventory.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.common.api.SortValidator;
 import com.storesphere.common.event.DomainEvent;
 import com.storesphere.common.exception.BadRequestException;

@@ -1,6 +1,6 @@
 package com.storesphere.cart.service;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.cart.dto.CartDtos.*;
 import com.storesphere.cart.entity.CartEntity;
 import com.storesphere.cart.entity.CartItemEntity;

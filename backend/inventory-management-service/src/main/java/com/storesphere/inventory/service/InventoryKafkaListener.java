@@ -1,7 +1,7 @@
 package com.storesphere.inventory.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.inventory.dto.InventoryDtos.StockInRequest;
 import com.storesphere.inventory.entity.InventoryProcessedEventEntity;
 import com.storesphere.inventory.repository.InventoryProcessedEventRepository;

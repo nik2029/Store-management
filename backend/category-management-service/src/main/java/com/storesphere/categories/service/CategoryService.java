@@ -81,7 +81,7 @@ public class CategoryService {
         entity.setSlug(slug);
         entity.setHsnDefault(req.hsnDefault());
         entity.setDefaultGstRate(req.defaultGstRate() != null ? req.defaultGstRate() : new BigDecimal("18.00"));
-        entity.setDisplayOrder(req.displayOrder());
+        entity.setDisplayOrder(req.displayOrder() != null ? req.displayOrder() : 0);
         entity = categoryRepository.save(entity);
         evictTreeCache();
         return buildNode(entity, Map.of());
@@ -127,7 +127,7 @@ public class CategoryService {
         UnitEntity unit = new UnitEntity();
         unit.setCode(code);
         unit.setName(req.name().trim());
-        unit.setAllowFractional(req.allowFractional());
+        unit.setAllowFractional(Boolean.TRUE.equals(req.allowFractional()));
         return unitRepository.save(unit);
     }
 

@@ -1,6 +1,6 @@
 package com.storesphere.gateway.filter;
 
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.json.JsonMapper;
 import com.storesphere.common.web.StoreSphereHeaders;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.ObjectProvider;
@@ -34,7 +34,7 @@ class IdentityHeaderPropagationFilterTest {
         ObjectProvider<ReactiveStringRedisTemplate> provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(redisTemplate);
 
-        IdentityHeaderPropagationFilter filter = new IdentityHeaderPropagationFilter(provider, new ObjectMapper());
+        IdentityHeaderPropagationFilter filter = new IdentityHeaderPropagationFilter(provider, JsonMapper.builder().build());
 
         Jwt jwt = Jwt.withTokenValue("token")
                 .header("alg", "RS256")
@@ -80,7 +80,7 @@ class IdentityHeaderPropagationFilterTest {
         ObjectProvider<ReactiveStringRedisTemplate> provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(redisTemplate);
 
-        IdentityHeaderPropagationFilter filter = new IdentityHeaderPropagationFilter(provider, new ObjectMapper());
+        IdentityHeaderPropagationFilter filter = new IdentityHeaderPropagationFilter(provider, JsonMapper.builder().build());
 
         Jwt jwt = Jwt.withTokenValue("token")
                 .header("alg", "RS256")
@@ -107,7 +107,7 @@ class IdentityHeaderPropagationFilterTest {
         ObjectProvider<ReactiveStringRedisTemplate> provider = mock(ObjectProvider.class);
         when(provider.getIfAvailable()).thenReturn(null);
 
-        IdentityHeaderPropagationFilter filter = new IdentityHeaderPropagationFilter(provider, new ObjectMapper());
+        IdentityHeaderPropagationFilter filter = new IdentityHeaderPropagationFilter(provider, JsonMapper.builder().build());
 
         MockServerHttpRequest request = MockServerHttpRequest.get("/api/v1/products")
                 .header(StoreSphereHeaders.USER_ID, "spoofed-id")
@@ -124,7 +124,7 @@ class IdentityHeaderPropagationFilterTest {
 
         StepVerifier.create(filter.filter(exchange, chain)).verifyComplete();
 
-        assertThat(forwardedHeaders.get().containsKey(StoreSphereHeaders.USER_ID)).isFalse();
-        assertThat(forwardedHeaders.get().containsKey(StoreSphereHeaders.USER_ROLES)).isFalse();
+        assertThat(forwardedHeaders.get().getFirst(StoreSphereHeaders.USER_ID)).isNull();
+        assertThat(forwardedHeaders.get().getFirst(StoreSphereHeaders.USER_ROLES)).isNull();
     }
 }

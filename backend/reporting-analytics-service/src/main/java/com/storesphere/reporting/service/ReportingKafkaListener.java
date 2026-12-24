@@ -1,7 +1,7 @@
 package com.storesphere.reporting.service;
 
-import com.fasterxml.jackson.databind.JsonNode;
-import com.fasterxml.jackson.databind.ObjectMapper;
+import tools.jackson.databind.JsonNode;
+import tools.jackson.databind.ObjectMapper;
 import com.storesphere.reporting.dto.ReportingDtos.IngestSaleProjectionRequest;
 import com.storesphere.reporting.entity.ReportingProcessedEventEntity;
 import com.storesphere.reporting.repository.ReportingProcessedEventRepository;
