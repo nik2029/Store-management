@@ -1,0 +1,17 @@
+# Development environment overrides served by Spring Cloud Config Server
+spring:
+  jpa:
+    show-sql: false
+
+storesphere:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000,https://dev.storesphere.io}
+  environment: dev
+
+management:
+  endpoint:
+    health:
+      show-details: always
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACING_PROBABILITY:1.0}

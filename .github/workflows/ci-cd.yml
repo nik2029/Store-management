@@ -1,0 +1,235 @@
+name: StoreSphere CI/CD
+
+on:
+  push:
+    branches: [main, dev, qa]
+  pull_request:
+    branches: [main, dev, qa]
+
+permissions:
+  contents: read
+  packages: write
+  security-events: write
+
+env:
+  REGISTRY: ghcr.io
+  JAVA_VERSION: "21"
+  NODE_VERSION: "24"
+
+jobs:
+  backend-build-and-test:
+    name: Backend Build & Test (21 Modules)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: ${{ env.JAVA_VERSION }}
+          cache: maven
+      - name: Run Maven Verify Across All 21 Modules
+        run: chmod +x mvnw && ./mvnw -B clean verify
+      - name: Upload Test Reports
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: backend-surefire-reports
+          path: "**/target/surefire-reports/*"
+
+  frontend-build-and-check:
+    name: Frontend Test, Typecheck & Build
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install Dependencies
+        run: npm ci
+      - name: Unit Tests, TypeScript Check & Production Build
+        run: npm test && npm run typecheck && npm run build
+
+  security-fs-scan:
+    name: Dependency & Config Vulnerability Scan
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run Trivy Filesystem & Misconfiguration Scan
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          scan-type: fs
+          scan-ref: .
+          scanners: vuln,misconfig,secret
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+
+  validate-k8s-manifests:
+    name: Validate Kubernetes Base, Dev & QA Manifests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render & Validate Kustomize Base, Dev and QA Overlays
+        run: |
+          kubectl kustomize infrastructure/k8s/base > /tmp/rendered-base.yaml
+          kubectl kustomize infrastructure/k8s/overlays/dev > /tmp/rendered-dev.yaml
+          kubectl kustomize infrastructure/k8s/overlays/qa > /tmp/rendered-qa.yaml
+          grep -q "storesphere-dev" /tmp/rendered-dev.yaml
+          grep -q "storesphere-qa" /tmp/rendered-qa.yaml
+
+  build-and-scan-images:
+    name: Build & Scan Docker Images
+    needs: [backend-build-and-test, frontend-build-and-check, security-fs-scan]
+    if: github.event_name == 'push'
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        service:
+          - name: config-server
+            dockerfile: backend/config-server/Dockerfile
+          - name: api-gateway
+            dockerfile: backend/api-gateway/Dockerfile
+          - name: auth-service
+            dockerfile: backend/auth-service/Dockerfile
+          - name: user-management-service
+            dockerfile: backend/user-management-service/Dockerfile
+          - name: store-management-service
+            dockerfile: backend/store-management-service/Dockerfile
+          - name: product-catalog-service
+            dockerfile: backend/product-catalog-service/Dockerfile
+          - name: category-management-service
+            dockerfile: backend/category-management-service/Dockerfile
+          - name: inventory-management-service
+            dockerfile: backend/inventory-management-service/Dockerfile
+          - name: warehouse-management-service
+            dockerfile: backend/warehouse-management-service/Dockerfile
+          - name: supplier-management-service
+            dockerfile: backend/supplier-management-service/Dockerfile
+          - name: purchase-management-service
+            dockerfile: backend/purchase-management-service/Dockerfile
+          - name: order-management-service
+            dockerfile: backend/order-management-service/Dockerfile
+          - name: payment-service
+            dockerfile: backend/payment-service/Dockerfile
+          - name: customer-management-service
+            dockerfile: backend/customer-management-service/Dockerfile
+          - name: cart-service
+            dockerfile: backend/cart-service/Dockerfile
+          - name: discount-coupon-service
+            dockerfile: backend/discount-coupon-service/Dockerfile
+          - name: notification-service
+            dockerfile: backend/notification-service/Dockerfile
+          - name: invoice-billing-service
+            dockerfile: backend/invoice-billing-service/Dockerfile
+          - name: reporting-analytics-service
+            dockerfile: backend/reporting-analytics-service/Dockerfile
+          - name: audit-log-service
+            dockerfile: backend/audit-log-service/Dockerfile
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ${{ env.REGISTRY }}
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - name: Set lowercase owner
+        run: echo "OWNER_LOWER=$(echo '${{ github.repository_owner }}' | tr '[:upper:]' '[:lower:]')" >> "$GITHUB_ENV"
+      - name: Build Docker Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.service.dockerfile }}
+          load: true
+          push: false
+          tags: ${{ env.REGISTRY }}/${{ env.OWNER_LOWER }}/storesphere-${{ matrix.service.name }}:${{ github.sha }}
+          cache-from: type=gha,scope=${{ matrix.service.name }}
+          cache-to: type=gha,mode=max,scope=${{ matrix.service.name }}
+      - name: Scan Image with Trivy
+        uses: aquasecurity/trivy-action@0.28.0
+        with:
+          image-ref: ${{ env.REGISTRY }}/${{ env.OWNER_LOWER }}/storesphere-${{ matrix.service.name }}:${{ github.sha }}
+          severity: CRITICAL,HIGH
+          exit-code: "1"
+      - name: Push Image
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: ${{ matrix.service.dockerfile }}
+          push: true
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.OWNER_LOWER }}/storesphere-${{ matrix.service.name }}:${{ github.sha }}
+            ${{ env.REGISTRY }}/${{ env.OWNER_LOWER }}/storesphere-${{ matrix.service.name }}:${{ github.ref_name }}
+          cache-from: type=gha,scope=${{ matrix.service.name }}
+
+  deploy-dev:
+    name: Deploy to DEV Environment
+    needs: [build-and-scan-images, validate-k8s-manifests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/dev'
+    environment: dev
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render & Verify DEV Manifests
+        run: |
+          kubectl kustomize infrastructure/k8s/overlays/dev > /tmp/dev-manifests.yaml
+          grep -q "SPRING_PROFILES_ACTIVE: \"dev\"" /tmp/dev-manifests.yaml || grep -q "dev" /tmp/dev-manifests.yaml
+      - name: Deploy to DEV Kubernetes Cluster (when enabled)
+        if: vars.KUBE_DEPLOY_ENABLED == 'true'
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.DEV_KUBE_CONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG_DATA" | base64 -d > ~/.kube/config
+          kubectl apply -k infrastructure/k8s/overlays/dev
+          kubectl -n storesphere-dev rollout status deployment/config-server --timeout=180s
+          kubectl -n storesphere-dev rollout status deployment/api-gateway --timeout=180s
+
+  deploy-qa:
+    name: Deploy to QA Environment
+    needs: [build-and-scan-images, validate-k8s-manifests]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/qa'
+    environment: qa
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Render & Verify QA Manifests
+        run: |
+          kubectl kustomize infrastructure/k8s/overlays/qa > /tmp/qa-manifests.yaml
+          grep -q "storesphere-qa" /tmp/qa-manifests.yaml
+      - name: Deploy to QA Kubernetes Cluster (when enabled)
+        if: vars.KUBE_DEPLOY_ENABLED == 'true'
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.QA_KUBE_CONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG_DATA" | base64 -d > ~/.kube/config
+          kubectl apply -k infrastructure/k8s/overlays/qa
+          kubectl -n storesphere-qa rollout status deployment/config-server --timeout=180s
+          kubectl -n storesphere-qa rollout status deployment/api-gateway --timeout=180s
+
+  deploy-production:
+    name: Controlled Production Deploy (With Rollback)
+    needs: [build-and-scan-images, validate-k8s-manifests]
+    if: github.ref == 'refs/heads/main' && vars.KUBE_DEPLOY_ENABLED == 'true'
+    environment: production
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: azure/setup-kubectl@v4
+      - name: Rolling Deploy & Automated Rollback Guard
+        env:
+          KUBE_CONFIG_DATA: ${{ secrets.PROD_KUBE_CONFIG }}
+        run: |
+          mkdir -p ~/.kube
+          echo "$KUBE_CONFIG_DATA" | base64 -d > ~/.kube/config
+          kubectl apply -k infrastructure/k8s/base
+          if ! kubectl -n storesphere rollout status deployment/api-gateway --timeout=180s; then
+            kubectl -n storesphere rollout undo deployment/api-gateway
+            exit 1
+          fi

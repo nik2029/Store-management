@@ -1,0 +1,18 @@
+apiVersion: v1
+kind: ConfigMap
+metadata:
+  name: storesphere-common-config
+  namespace: storesphere
+data:
+  SPRING_PROFILES_ACTIVE: "prod"
+  CONFIG_SERVER_URI: "http://config-server.storesphere.svc.cluster.local:8888"
+  REDIS_HOST: "redis-master.storesphere.svc.cluster.local"
+  REDIS_PORT: "6379"
+  KAFKA_BOOTSTRAP_SERVERS: "kafka.storesphere.svc.cluster.local:9092"
+  POSTGRES_PRIMARY_HOST: "postgres-primary.storesphere.svc.cluster.local"
+  POSTGRES_PRIMARY_PORT: "5432"
+  POSTGRES_REPLICA_HOST: "postgres-replica.storesphere.svc.cluster.local"
+  POSTGRES_REPLICA_PORT: "5432"
+  JWT_JWKS_URI: "http://auth-service.storesphere.svc.cluster.local:8081/.well-known/jwks.json"
+  CORS_ALLOWED_ORIGINS: "https://app.storesphere.io"
+  OTEL_EXPORTER_OTLP_ENDPOINT: "http://otel-collector.observability.svc.cluster.local:4317"

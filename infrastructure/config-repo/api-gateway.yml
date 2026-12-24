@@ -1,0 +1,25 @@
+storesphere:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:3000}
+  rate-limit:
+    enabled: ${GATEWAY_RATE_LIMIT_ENABLED:true}
+  services:
+    auth: ${AUTH_SERVICE_URI:http://localhost:8081}
+    users: ${USER_SERVICE_URI:http://localhost:8082}
+    stores: ${STORE_SERVICE_URI:http://localhost:8083}
+    catalog: ${PRODUCT_SERVICE_URI:http://localhost:8084}
+    categories: ${CATEGORY_SERVICE_URI:http://localhost:8085}
+    inventory: ${INVENTORY_SERVICE_URI:http://localhost:8086}
+    warehouses: ${WAREHOUSE_SERVICE_URI:http://localhost:8087}
+    suppliers: ${SUPPLIER_SERVICE_URI:http://localhost:8088}
+    purchases: ${PURCHASE_SERVICE_URI:http://localhost:8089}
+    orders: ${ORDER_SERVICE_URI:http://localhost:8090}
+    payments: ${PAYMENT_SERVICE_URI:http://localhost:8091}
+    customers: ${CUSTOMER_SERVICE_URI:http://localhost:8092}
+    cart: ${CART_SERVICE_URI:http://localhost:8093}
+    discounts: ${DISCOUNT_SERVICE_URI:http://localhost:8094}
+    notifications: ${NOTIFICATION_SERVICE_URI:http://localhost:8095}
+    notifications-ws: ${NOTIFICATION_WS_URI:ws://localhost:8095}
+    invoices: ${INVOICE_SERVICE_URI:http://localhost:8096}
+    reports: ${REPORTING_SERVICE_URI:http://localhost:8097}
+    audit: ${AUDIT_SERVICE_URI:http://localhost:8098}

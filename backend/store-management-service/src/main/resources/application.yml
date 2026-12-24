@@ -1,0 +1,19 @@
+server:
+  port: ${SERVER_PORT:8083}
+  shutdown: graceful
+
+spring:
+  application:
+    name: store-management-service
+  config:
+    import: ${CONFIG_IMPORT:optional:configserver:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/storesphere_stores
+    username: ${DB_USERNAME:svc_stores}
+    password: ${DB_SVC_DEFAULT_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true

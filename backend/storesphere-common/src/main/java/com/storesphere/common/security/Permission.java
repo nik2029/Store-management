@@ -1,0 +1,42 @@
+package com.storesphere.common.security;
+
+/**
+ * Fine-grained permission codes checked at service and gateway boundaries.
+ */
+public enum Permission {
+    ORG_MANAGE,
+    USER_READ,
+    USER_WRITE,
+    ROLE_MANAGE,
+    STORE_READ,
+    STORE_WRITE,
+    STORE_LIFECYCLE,
+    PRODUCT_READ,
+    PRODUCT_WRITE,
+    CATEGORY_WRITE,
+    INVENTORY_READ,
+    INVENTORY_ADJUST,
+    INVENTORY_TRANSFER,
+    WAREHOUSE_MANAGE,
+    SUPPLIER_MANAGE,
+    PURCHASE_CREATE,
+    PURCHASE_APPROVE,
+    GRN_RECEIVE,
+    ORDER_READ,
+    ORDER_CREATE,
+    ORDER_TRANSITION,
+    ORDER_CANCEL,
+    POS_BILLING,
+    POS_SHIFT_MANAGE,
+    PAYMENT_INITIATE,
+    PAYMENT_REFUND,
+    CUSTOMER_READ,
+    CUSTOMER_WRITE,
+    DISCOUNT_MANAGE,
+    INVOICE_READ,
+    INVOICE_ADJUST,
+    REPORT_READ,
+    REPORT_EXPORT,
+    NOTIFICATION_BROADCAST,
+    AUDIT_READ
+}

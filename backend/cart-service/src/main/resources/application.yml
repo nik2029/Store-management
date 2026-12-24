@@ -1,0 +1,24 @@
+server:
+  port: ${SERVER_PORT:8093}
+  shutdown: graceful
+
+spring:
+  application:
+    name: cart-service
+  config:
+    import: ${CONFIG_IMPORT:optional:configserver:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/storesphere_cart
+    username: ${DB_USERNAME:svc_cart}
+    password: ${DB_SVC_DEFAULT_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}

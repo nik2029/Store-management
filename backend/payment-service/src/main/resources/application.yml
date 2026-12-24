@@ -1,0 +1,36 @@
+server:
+  port: ${SERVER_PORT:8091}
+  shutdown: graceful
+
+spring:
+  application:
+    name: payment-service
+  config:
+    import: ${CONFIG_IMPORT:optional:configserver:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/storesphere_payments
+    username: ${DB_USERNAME:svc_payments}
+    password: ${DB_SVC_DEFAULT_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+
+storesphere:
+  payments:
+    razorpay:
+      key-id: ${RAZORPAY_KEY_ID:rzp_test_local}
+      key-secret: ${RAZORPAY_KEY_SECRET:rzp_test_secret_local}
+      webhook-secret: ${RAZORPAY_WEBHOOK_SECRET:rzp_webhook_secret_local}
+    stripe:
+      api-key: ${STRIPE_API_KEY:sk_test_local}
+      webhook-secret: ${STRIPE_WEBHOOK_SECRET:whsec_test_local}

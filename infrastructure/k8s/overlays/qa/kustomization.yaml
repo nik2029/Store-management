@@ -1,0 +1,61 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: storesphere-qa
+resources:
+  - ../../base
+patches:
+  - target:
+      version: v1
+      kind: Namespace
+      name: storesphere
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: storesphere-qa
+      - op: add
+        path: /metadata/labels/environment
+        value: qa
+  - target:
+      version: v1
+      kind: ConfigMap
+      name: storesphere-common-config
+    patch: |-
+      - op: replace
+        path: /data/SPRING_PROFILES_ACTIVE
+        value: "qa"
+      - op: replace
+        path: /data/CORS_ALLOWED_ORIGINS
+        value: "https://qa.storesphere.io"
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: config-server
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: api-gateway
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 2
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: storesphere-ingress
+    patch: |-
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: api-qa.storesphere.io
+      - op: replace
+        path: /spec/tls/0/secretName
+        value: storesphere-qa-tls-cert
+      - op: replace
+        path: /spec/rules/0/host
+        value: api-qa.storesphere.io

@@ -1,0 +1,38 @@
+server:
+  port: ${SERVER_PORT:8090}
+  shutdown: graceful
+
+spring:
+  application:
+    name: order-management-service
+  config:
+    import: ${CONFIG_IMPORT:optional:configserver:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/storesphere_orders
+    username: ${DB_USERNAME:svc_orders}
+    password: ${DB_SVC_DEFAULT_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: order-management-group
+      auto-offset-reset: earliest
+    listener:
+      auto-startup: ${KAFKA_CONSUMER_ENABLED:false}
+
+storesphere:
+  saga:
+    sync-calls-enabled: ${ORDER_SAGA_SYNC_ENABLED:false}
+    inventory-service-uri: ${INVENTORY_SERVICE_URI:http://localhost:8086}
+    discount-service-uri: ${DISCOUNT_SERVICE_URI:http://localhost:8094}
+    payment-service-uri: ${PAYMENT_SERVICE_URI:http://localhost:8091}

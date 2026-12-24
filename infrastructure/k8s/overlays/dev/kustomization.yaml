@@ -1,0 +1,61 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+namespace: storesphere-dev
+resources:
+  - ../../base
+patches:
+  - target:
+      version: v1
+      kind: Namespace
+      name: storesphere
+    patch: |-
+      - op: replace
+        path: /metadata/name
+        value: storesphere-dev
+      - op: add
+        path: /metadata/labels/environment
+        value: dev
+  - target:
+      version: v1
+      kind: ConfigMap
+      name: storesphere-common-config
+    patch: |-
+      - op: replace
+        path: /data/SPRING_PROFILES_ACTIVE
+        value: "dev"
+      - op: replace
+        path: /data/CORS_ALLOWED_ORIGINS
+        value: "https://dev.storesphere.io,http://localhost:5173"
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: config-server
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target:
+      group: apps
+      version: v1
+      kind: Deployment
+      name: api-gateway
+    patch: |-
+      - op: replace
+        path: /spec/replicas
+        value: 1
+  - target:
+      group: networking.k8s.io
+      version: v1
+      kind: Ingress
+      name: storesphere-ingress
+    patch: |-
+      - op: replace
+        path: /spec/tls/0/hosts/0
+        value: api-dev.storesphere.io
+      - op: replace
+        path: /spec/tls/0/secretName
+        value: storesphere-dev-tls-cert
+      - op: replace
+        path: /spec/rules/0/host
+        value: api-dev.storesphere.io

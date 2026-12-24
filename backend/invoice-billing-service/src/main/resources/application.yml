@@ -1,0 +1,30 @@
+server:
+  port: ${SERVER_PORT:8096}
+  shutdown: graceful
+
+spring:
+  application:
+    name: invoice-billing-service
+  config:
+    import: ${CONFIG_IMPORT:optional:configserver:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/storesphere_invoices
+    username: ${DB_USERNAME:svc_invoices}
+    password: ${DB_SVC_DEFAULT_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: invoice-billing-group
+      auto-offset-reset: earliest
+    listener:
+      auto-startup: ${KAFKA_CONSUMER_ENABLED:false}
+
+storesphere:
+  s3:
+    bucket-invoices: ${S3_BUCKET_INVOICES:storesphere-invoices}

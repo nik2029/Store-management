@@ -1,0 +1,31 @@
+server:
+  port: ${SERVER_PORT:8094}
+  shutdown: graceful
+
+spring:
+  application:
+    name: discount-coupon-service
+  config:
+    import: ${CONFIG_IMPORT:optional:configserver:http://localhost:8888}
+  datasource:
+    url: jdbc:postgresql://${POSTGRES_PRIMARY_HOST:localhost}:${POSTGRES_PRIMARY_PORT:5432}/storesphere_discounts
+    username: ${DB_USERNAME:svc_discounts}
+    password: ${DB_SVC_DEFAULT_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+  flyway:
+    enabled: true
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORT:6379}
+      password: ${REDIS_PASSWORD:}
+  kafka:
+    bootstrap-servers: ${KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
+    consumer:
+      group-id: discount-coupon-group
+      auto-offset-reset: earliest
+    listener:
+      auto-startup: ${KAFKA_CONSUMER_ENABLED:false}

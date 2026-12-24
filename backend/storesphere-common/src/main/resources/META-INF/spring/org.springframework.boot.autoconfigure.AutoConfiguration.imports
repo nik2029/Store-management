@@ -1,0 +1,4 @@
+com.storesphere.common.config.StoreSphereWebAutoConfiguration
+com.storesphere.common.config.StoreSphereJpaRoutingAutoConfiguration
+com.storesphere.common.config.StoreSphereSecurityAutoConfiguration
+com.storesphere.common.config.ReadWriteDataSourceAutoConfiguration

@@ -1,0 +1,17 @@
+# QA environment overrides served by Spring Cloud Config Server
+spring:
+  jpa:
+    show-sql: false
+
+storesphere:
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:https://qa.storesphere.io,http://localhost:5173}
+  environment: qa
+
+management:
+  endpoint:
+    health:
+      show-details: when_authorized
+  tracing:
+    sampling:
+      probability: ${OTEL_TRACING_PROBABILITY:0.5}
